@@ -1,0 +1,133 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  src: url("/assets/fonts/PlusJakartaSans.woff2") format("woff2");
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "DM Sans";
+  src: url("/assets/fonts/DMSans.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@layer base {
+  :root {
+    /* AirFlo Brand Colors - Light Mode */
+    --radius: 0.75rem;
+
+    /* Backgrounds */
+    --background: 1 0 0; /* #FFFFFF */
+    --foreground: 0.128 0.014 256; /* #111214 near-black */
+
+    /* Card */
+    --card: 1 0 0;
+    --card-foreground: 0.128 0.014 256;
+
+    /* Popover */
+    --popover: 1 0 0;
+    --popover-foreground: 0.128 0.014 256;
+
+    /* Primary: near-black for buttons */
+    --primary: 0.128 0.014 256;
+    --primary-foreground: 0.985 0 0;
+
+    /* Secondary: light gray */
+    --secondary: 0.965 0.004 256;
+    --secondary-foreground: 0.128 0.014 256;
+
+    /* Muted */
+    --muted: 0.965 0.004 256;
+    --muted-foreground: 0.46 0.009 256; /* #6B7077 */
+
+    /* Accent */
+    --accent: 0.96 0.006 256;
+    --accent-foreground: 0.128 0.014 256;
+
+    /* Destructive */
+    --destructive: 0.577 0.245 27.325;
+    --destructive-foreground: 0.985 0 0;
+
+    /* Border: light gray */
+    --border: 0.908 0.006 256; /* #E3E5EA */
+    --input: 0.908 0.006 256;
+    --ring: 0.708 0 0;
+
+    /* Charts */
+    --chart-1: 0.646 0.222 41.116;
+    --chart-2: 0.6 0.118 184.704;
+    --chart-3: 0.398 0.07 227.392;
+    --chart-4: 0.828 0.189 84.429;
+    --chart-5: 0.769 0.188 70.08;
+
+    /* Sidebar */
+    --sidebar: 0.985 0 0;
+    --sidebar-foreground: 0.128 0.014 256;
+    --sidebar-primary: 0.128 0.014 256;
+    --sidebar-primary-foreground: 0.985 0 0;
+    --sidebar-accent: 0.965 0.004 256;
+    --sidebar-accent-foreground: 0.128 0.014 256;
+    --sidebar-border: 0.908 0.006 256;
+    --sidebar-ring: 0.708 0 0;
+
+    /* AirFlo Custom Tokens */
+    --navbar-bg: 0.218 0.009 258; /* #2F3134 charcoal */
+    --navbar-fg: 0.92 0.006 256; /* light text */
+    --hero-gradient-start: 0.95 0.004 256; /* #F2F3F6 very light gray */
+    --hero-gradient-mid: 0.88 0.022 285; /* muted lavender */
+    --hero-gradient-end: 0.87 0.028 255; /* muted blue */
+    --panel-bg: 0.965 0.004 256; /* #F5F6F8 */
+    --dark-footer: 0.218 0.009 258; /* #2F3134 */
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-family: "Plus Jakarta Sans", "DM Sans", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+@layer utilities {
+  .airflo-gradient {
+    background: linear-gradient(
+      135deg,
+      oklch(0.95 0.004 256) 0%,
+      oklch(0.88 0.022 285) 50%,
+      oklch(0.87 0.028 255) 100%
+    );
+  }
+
+  .text-body-secondary {
+    color: oklch(0.46 0.009 256);
+  }
+
+  .text-body-dark {
+    color: oklch(0.26 0.011 258);
+  }
+
+  .card-shadow {
+    box-shadow: 0 2px 12px 0 oklch(0.128 0.014 256 / 0.08), 0 1px 3px 0
+      oklch(0.128 0.014 256 / 0.06);
+  }
+
+  .card-shadow-hover {
+    box-shadow: 0 8px 32px 0 oklch(0.128 0.014 256 / 0.12), 0 2px 8px 0
+      oklch(0.128 0.014 256 / 0.08);
+  }
+}
