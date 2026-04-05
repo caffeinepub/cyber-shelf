@@ -98,6 +98,16 @@ export function Navbar() {
             )}
           </button>
 
+          {/* Admin link - subtle */}
+          <a
+            href="#/admin"
+            className="hidden md:flex items-center text-xs font-medium transition-colors hover:text-white px-1.5"
+            style={{ color: "oklch(0.52 0.006 256)" }}
+            data-ocid="nav.link"
+          >
+            Admin
+          </a>
+
           {/* Mobile menu toggle */}
           <button
             type="button"
@@ -143,6 +153,18 @@ export function Navbar() {
                 {link.label}
               </button>
             ))}
+            <button
+              type="button"
+              onClick={() => {
+                setMobileMenuOpen(false);
+                window.location.hash = "#/admin";
+              }}
+              className="w-full text-left px-5 py-3 text-sm font-medium transition-colors hover:bg-white/10"
+              style={{ color: "oklch(0.52 0.006 256)" }}
+              data-ocid="nav.link"
+            >
+              Admin
+            </button>
           </motion.div>
         )}
       </AnimatePresence>

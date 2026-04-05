@@ -6,34 +6,19 @@ import { useCart } from "../context/CartContext";
 import { ProductModal } from "./ProductModal";
 
 const PRODUCT_IMAGES: Record<string, string> = {
-  "Premium Airpods Pro 2":
-    "/assets/generated/premium-airpods-pro-2.dim_800x800.jpg",
+  "Premium Airpods Pro 2": "/assets/generated/airpods-pro2.dim_600x500.png",
   "Cyber Transparent Earbuds":
     "/assets/generated/cyber-transparent-earbuds.dim_800x800.jpg",
 };
 
 function getProductImage(name: string): string {
-  for (const [key, src] of Object.entries(PRODUCT_IMAGES)) {
-    if (name.toLowerCase().includes(key.toLowerCase())) return src;
-  }
-  // fallback: try partial matches
-  if (
-    name.toLowerCase().includes("pro 2") ||
-    name.toLowerCase().includes("airpods")
-  ) {
-    return "/assets/generated/premium-airpods-pro-2.dim_800x800.jpg";
-  }
-  if (
-    name.toLowerCase().includes("cyber") ||
-    name.toLowerCase().includes("transparent")
-  ) {
-    return "/assets/generated/cyber-transparent-earbuds.dim_800x800.jpg";
-  }
-  return "/assets/generated/premium-airpods-pro-2.dim_800x800.jpg";
+  const direct = PRODUCT_IMAGES[name];
+  if (direct) return direct;
+  // fallback to airpods-pro2
+  return "/assets/generated/airpods-pro2.dim_600x500.png";
 }
 
 function formatPrice(priceCents: bigint): string {
-  // Price stored as paise (1 Rs = 100 paise), display as Rs.
   return `Rs. ${(priceCents / 100n).toString()}`;
 }
 

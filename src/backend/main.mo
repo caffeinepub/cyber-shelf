@@ -1,11 +1,28 @@
 import Map "mo:core/Map";
 import Nat "mo:core/Nat";
-import Iter "mo:core/Iter";
 import Runtime "mo:core/Runtime";
 import Array "mo:core/Array";
+import Principal "mo:core/Principal";
+import Migration "migration";
 import Order "mo:core/Order";
+import Time "mo:core/Time";
+import Iter "mo:core/Iter";
+import MixinAuthorization "authorization/MixinAuthorization";
+import AccessControl "authorization/access-control";
 
+(with migration = Migration.run)
 actor {
+  // Include the access control state and methods
+  let accessControlState = AccessControl.initState();
+  include MixinAuthorization(accessControlState);
+
+  // User Profile Type
+  public type UserProfile = {
+    name : Text;
+  };
+
+  let userProfiles = Map.empty<Principal, UserProfile>();
+
   type Product = {
     id : Nat;
     name : Text;
@@ -26,14 +43,17 @@ actor {
       1,
       {
         id = 1;
-        name = "AirPods (3rd generation)";
-        description = "Spatial audio with dynamic head tracking. Sweat and water resistant (IPX4).";
-        priceCents = 17900;
-        category = "Wireless Earbuds";
+        name = "Premium Airpods Pro 2";
+        description = "Top-of-the-line wireless earbuds with active noise cancellation, adaptive transparency, and personalized spatial audio.";
+        priceCents = 195_000;
+        category = "earbuds";
         features = [
-          "6 hours of listening on single charge",
-          "Up to 30 hours total with MagSafe Charging Case",
-          "Powered by Apple H1 chip",
+          "Active Noise Cancellation",
+          "Adaptive Transparency mode",
+          "Personalized Spatial Audio",
+          "Up to 6 hours listening time",
+          "MagSafe Charging Case",
+          "IP68 dust & water resistant",
         ];
       },
     ),
@@ -41,39 +61,87 @@ actor {
       2,
       {
         id = 2;
-        name = "AirPods Pro (2nd generation)";
-        description = "Active Noise Cancellation reduces unwanted background noise. Up to 2x more noise cancellation. Transparency mode.";
-        priceCents = 24900;
-        category = "Wireless Earbuds";
+        name = "Cyber Transparent Earbuds";
+        description = "Futuristic black transparent wireless earbuds with a glossy semi-transparent smoky charging case featuring a front LED display showing battery percentage.";
+        priceCents = 175_000;
+        category = "earbuds";
         features = [
-          "Active Noise Cancellation",
-          "Transparency Mode",
-          "Spatial audio with dynamic head tracking",
-          "6 hours of listening time",
-          "Up to 30 hours total with MagSafe Charging Case",
-          "Powered by Apple H2 chip",
-        ];
-      },
-    ),
-    (
-      3,
-      {
-        id = 3;
-        name = "AirPods Max";
-        description = "High-fidelity audio with Adaptive EQ. Active Noise Cancellation and Transparency mode.";
-        priceCents = 54900;
-        category = "Over-ear Headphones";
-        features = [
-          "Active Noise Cancellation",
-          "Transparency Mode",
-          "Spatial audio with dynamic head tracking",
-          "20 hours of listening time with Active Noise Cancellation on",
-          "Apple-designed dynamic driver",
+          "LED battery display on case",
+          "Semi-transparent smoky design",
+          "Futuristic premium aesthetic",
+          "L/R channel indicators",
+          "Deep bass sound profile",
+          "Long battery life",
         ];
       },
     ),
   ].values());
 
+  type Order = {
+    id : Nat;
+    customerName : Text;
+    customerPhone : Text;
+    items : [OrderItem];
+    totalCents : Nat;
+    createdAt : Int;
+    status : Text;
+  };
+
+  type OrderInput = {
+    customerName : Text;
+    customerPhone : Text;
+    items : [OrderItem];
+    totalCents : Nat;
+  };
+
+  type OrderItem = {
+    productId : Nat;
+    productName : Text;
+    quantity : Nat;
+    priceCents : Nat;
+  };
+
+  type ProductOrder = {
+    id : Nat;
+    productId : Nat;
+    quantity : Nat;
+    priceCents : Nat;
+    totalPrice : Nat;
+  };
+
+  module OrderInput {
+    public func compare(o1 : OrderInput, o2 : OrderInput) : Order.Order {
+      Nat.compare(o1.totalCents, o2.totalCents);
+    };
+  };
+
+  var nextOrderId = 1;
+
+  let orders = Map.empty<Nat, Order>();
+
+  // User Profile Functions
+  public query ({ caller }) func getCallerUserProfile() : async ?UserProfile {
+    if (not (AccessControl.hasPermission(accessControlState, caller, #user))) {
+      Runtime.trap("Unauthorized: Only users can access profiles");
+    };
+    userProfiles.get(caller);
+  };
+
+  public query ({ caller }) func getUserProfile(user : Principal) : async ?UserProfile {
+    if (caller != user and not AccessControl.isAdmin(accessControlState, caller)) {
+      Runtime.trap("Unauthorized: Can only view your own profile");
+    };
+    userProfiles.get(user);
+  };
+
+  public shared ({ caller }) func saveCallerUserProfile(profile : UserProfile) : async () {
+    if (not (AccessControl.hasPermission(accessControlState, caller, #user))) {
+      Runtime.trap("Unauthorized: Only users can save profiles");
+    };
+    userProfiles.add(caller, profile);
+  };
+
+  // Product Functions - accessible to everyone including guests
   public query ({ caller }) func getProduct(id : Nat) : async Product {
     switch (products.get(id)) {
       case (null) {
@@ -85,5 +153,33 @@ actor {
 
   public query ({ caller }) func getAllProducts() : async [Product] {
     products.values().toArray().sort();
+  };
+
+  // Order Submission - accessible to everyone including guests
+  public shared ({ caller }) func submitOrder(customerName : Text, customerPhone : Text, items : [OrderItem], totalCents : Nat) : async Order {
+    if (customerName == "" or customerPhone == "" or items.size() == 0 or totalCents == 0) {
+      Runtime.trap("Order data is invalid. Try again with valid values.");
+    };
+    let orderId = nextOrderId;
+    let order : Order = {
+      id = orderId;
+      customerName;
+      customerPhone;
+      items;
+      totalCents;
+      createdAt = Time.now();
+      status = "pending";
+    };
+    orders.add(orderId, order);
+    nextOrderId += 1;
+    order;
+  };
+
+  // Admin-only get all orders function
+  public query ({ caller }) func getAllOrders() : async [Order] {
+    if (not (AccessControl.isAdmin(accessControlState, caller))) {
+      Runtime.trap("Unauthorized: Only admins can access all orders");
+    };
+    orders.values().toArray();
   };
 };
